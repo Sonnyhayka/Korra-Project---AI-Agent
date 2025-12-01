@@ -1,6 +1,6 @@
 # Environment and secrets
 .env
-.env.*
+**/.env
 
 # Python
 __pycache__/
@@ -19,6 +19,11 @@ node_modules/
 # Build artifacts
 *.exe
 *.pckl
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
 
 # Project specific
 Module 06 Lab Package
