@@ -1,0 +1,31 @@
+services:
+  # Backend: LangGraph server with MCP
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "2024:2024"
+    env_file:
+      - .env
+    networks:
+      - korra-network
+
+  # Frontend: Agent Chat UI
+  frontend:
+    build:
+      context: ../agent-chat-ui
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:2024
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:2024
+    depends_on:
+      - backend
+    networks:
+      - korra-network
+
+networks:
+  korra-network:

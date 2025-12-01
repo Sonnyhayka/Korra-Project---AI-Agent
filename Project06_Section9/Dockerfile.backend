@@ -1,0 +1,30 @@
+# Use Python 3.11 slim base image
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system build tools (gcc for compiling C tool)
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy backend source code
+COPY graph.py .
+COPY requirements.txt .
+COPY langgraph.json .
+COPY tools/ tools/
+
+# Compile the C tool for Linux (no .exe extension!)
+RUN gcc -Wall -Wextra -std=c11 -O2 -o tools/file_stats tools/file_stats.c
+
+# Install Python dependencies
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    pip install "langgraph-cli[inmem]"
+
+# Expose LangGraph dev server port
+EXPOSE 2024
+
+# Start LangGraph development server
+CMD ["langgraph", "dev", "--host", "0.0.0.0", "--port", "2024"]

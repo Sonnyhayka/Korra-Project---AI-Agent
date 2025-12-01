@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+.conda/
+
+# Node.js
+node_modules/
+.next/
+.pnpm-store/
+
+# Build artifacts
+*.exe
+*.pckl
+*.png
+
+# Project specific
+Module 06 Lab Package

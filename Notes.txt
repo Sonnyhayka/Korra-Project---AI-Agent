@@ -1,0 +1,1 @@
+python -m uv pip install -r requirements.txt To install requirements

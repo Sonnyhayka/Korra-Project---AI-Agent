@@ -1,0 +1,12 @@
+{
+  "graphs": {
+    "korra": "./graph.py:graph"
+  },
+  "env": ".env",
+  "dependencies": [
+    "langchain-openai",
+    "langchain-tavily",
+    "langgraph",
+    "python-dotenv"
+  ]
+}
