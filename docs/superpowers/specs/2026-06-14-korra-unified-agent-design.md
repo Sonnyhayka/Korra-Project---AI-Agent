@@ -45,6 +45,28 @@ The memory_agent is backed by a SQLite database (`korra_memory.db`) seeded with 
 - Checkpointing: none in code. Persistence is provided by the `langgraph dev` / LangGraph Studio platform, which is the correct pattern for that runtime.
 - Human-in-the-loop interrupts: not included (kept smooth; can be added later).
 
+## Configuration & security
+
+`.env.example` is rewritten to match the unified agent's actual needs (placeholders only, never real values):
+
+```
+OPENAI_API_KEY=
+TAVILY_API_KEY=
+LANGSMITH_PROJECT=korra
+LANGSMITH_API_KEY=
+```
+
+- `OPENAI_API_KEY` required; `TAVILY_API_KEY` enables real web search; `LANGSMITH_*` optional tracing. `GITHUB_TOKEN` is removed (GitHub is mocked).
+- Real secrets live only in `.env`, which is already gitignored (`.env`, `**/.env`). `.env.example` is the single source of truth for what keys exist, and all code reads them via `os.getenv` after `load_dotenv()`. No key is ever hardcoded.
+- Fail fast on a missing required key with a clear message that never prints the key value. Secrets are never logged.
+
+Standard security practices baked into the build:
+- SQLite access uses parameterized queries only (no string-interpolated SQL), preventing injection in the memory_agent tools.
+- Code analysis tools are static-only: parse/inspect (e.g. `ast.parse` for Python) and never `exec`/`eval`/compile-and-run untrusted input.
+- The pure-Python `file_stats` reads metadata defensively, handling missing/permission-denied paths without leaking stack traces.
+- Tool errors are returned as readable strings, not raised, so internal details never surface to the model output uncontrolled.
+- `*.db` / `*.sqlite` already gitignored, so `korra_memory.db` and its seeded data never get committed.
+
 ## Repository cleanup (migration)
 
 The old separated agents are removed and their working capabilities are consolidated into the new `korra/` codebase.
