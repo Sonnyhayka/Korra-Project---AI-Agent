@@ -5,7 +5,7 @@ Status: Approved (pending spec review)
 
 ## Goal
 
-Refactor the ~20 separated LangGraph agent sections (Project06–Project10) into a single, functional, unified Korra agent that combines every skill/tool into one runnable graph using a supervisor multi-agent architecture.
+Refactor the ~20 separated LangGraph agent sections (Project06–Project10) into a single, functional, unified Korra agent that combines every skill/tool into one runnable graph using a supervisor multi-agent architecture. The separated section folders are deleted; the unified agent lives in one clean `korra/` subfolder.
 
 Out of scope: landing page, sign-in/auth, web frontend. (Explicitly dropped by user.)
 
@@ -45,12 +45,26 @@ The memory_agent is backed by a SQLite database (`korra_memory.db`) seeded with 
 - Checkpointing: none in code. Persistence is provided by the `langgraph dev` / LangGraph Studio platform, which is the correct pattern for that runtime.
 - Human-in-the-loop interrupts: not included (kept smooth; can be added later).
 
-## Project layout (new directory)
+## Repository cleanup (migration)
 
-`Project10_Section4/` (Module-10 unification capstone, consistent with the course naming convention).
+The old separated agents are removed and their working capabilities are consolidated into the new `korra/` codebase.
+
+Delete:
+- All `Project06_Section*` … `Project10_Section*` directories (graph.py files, tools, PNG screenshots, notebooks, C files, Dockerfiles, pyproject.toml's).
+- Empty `agent-chat-ui/` folder.
+- `Notes.txt`.
+
+Keep and reuse:
+- `README.md` (rewritten for the unified agent), `SECURITY.md`, `.env.example`, `.gitignore`, `docs/` (this spec).
+
+All deleted content remains recoverable through git history.
+
+## Project layout (single subfolder)
+
+The unified codebase lives in `korra/`; `README.md`, `SECURITY.md`, `.env.example`, `.gitignore`, and `docs/` stay at the repo root.
 
 ```
-Project10_Section4/
+korra/
 ├── graph.py            entrypoint: builds the supervisor, exports `graph`
 ├── langgraph.json      { "graphs": { "korra": "./graph.py:graph" } }
 ├── pyproject.toml      deps: langgraph, langgraph-supervisor, langchain-openai, langchain-tavily, python-dotenv
@@ -67,6 +81,7 @@ Project10_Section4/
 │   ├── decision.py
 │   └── io_tools.py     tavily, file_stats (python), github mocks
 ├── prompts.py          supervisor + per-specialist system prompts
+├── tests/              pytest unit + smoke tests
 └── korra_memory.db     created at runtime, gitignored
 ```
 
@@ -109,8 +124,8 @@ These also apply when porting existing section code (strip comments/docstrings/a
 
 ## Run & docs
 
-- `cd Project10_Section4 && pip install -e . && langgraph dev`, then open LangGraph Studio.
-- Update the root `README.md` to document the unified agent (currently only documents Section 1).
+- `cd korra && pip install -e . && langgraph dev`, then open LangGraph Studio.
+- Rewrite the root `README.md` to document the unified agent (currently only documents Section 1).
 
 ## Open items / future
 
