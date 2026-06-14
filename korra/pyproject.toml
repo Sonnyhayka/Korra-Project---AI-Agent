@@ -1,0 +1,28 @@
+[project]
+name = "korra"
+version = "1.0.0"
+description = "Korra unified supervisor agent"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2.50",
+    "langgraph-supervisor>=0.0.9",
+    "langchain-openai>=0.2.0",
+    "langchain-tavily>=0.1.0",
+    "langchain-core>=0.3.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["graph", "prompts"]
+packages = ["agents", "tools"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
