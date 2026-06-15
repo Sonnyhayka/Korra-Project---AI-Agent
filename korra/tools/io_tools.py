@@ -10,6 +10,8 @@ def _tavily_search(query: str) -> str:
     return str(search.invoke({"query": query}))
 
 def _file_stats(path: str) -> str:
+    if not path or not path.strip():
+        return "Error: path cannot be empty"
     p = Path(path)
     if not p.exists():
         return f"Path not found: {path}"
@@ -39,7 +41,7 @@ def _list_issues(owner: str, repo: str) -> str:
     return f"Open issues for {owner}/{repo}\n1. Fix typo in README (open)\n2. Add unit tests (open)\n3. Improve error handling (open)"
 
 def _get_file_contents(owner: str, repo: str, path: str) -> str:
-    return f"Contents of {path} in {owner}/{repo}\nSample File\nprint('hello from korra')"
+    return f"Contents of {path} in {owner}/{repo}\nprint('hello from korra')"
 
 tavily_search = StructuredTool.from_function(func=_tavily_search, name="tavily_search", description="Search the web for current information")
 file_stats = StructuredTool.from_function(func=_file_stats, name="file_stats", description="Report size and line, word, and character counts for a local path")

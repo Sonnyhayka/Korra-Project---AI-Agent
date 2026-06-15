@@ -49,9 +49,16 @@ def _analyze_riscv_code(code: str) -> str:
     instructions = 0
     for raw in code.splitlines():
         line = raw.split("#")[0].strip()
-        if not line or line.endswith(":"):
+        if not line:
             continue
-        mnemonic = line.replace(",", " ").split()[0].lower()
+        parts = line.replace(",", " ").split()
+        mnemonic = parts[0].lower()
+        if mnemonic.endswith(":"):
+            if len(parts) < 2:
+                continue
+            mnemonic = parts[1].lower()
+        if mnemonic.startswith("."):
+            continue
         instructions += 1
         if mnemonic in r_type:
             counts["R"] += 1

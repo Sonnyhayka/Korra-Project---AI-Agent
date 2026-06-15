@@ -21,3 +21,13 @@ def test_riscv_classifies_r_type():
     out = ca.analyze_riscv_code.invoke({"code": "add x1, x2, x3\n"})
     assert "R-type: 1" in out
     assert "Instructions: 1" in out
+
+def test_riscv_inline_label():
+    out = ca.analyze_riscv_code.invoke({"code": "main: add x1, x2, x3\n"})
+    assert "R-type: 1" in out
+    assert "Instructions: 1" in out
+
+def test_riscv_skips_directive():
+    out = ca.analyze_riscv_code.invoke({"code": ".word 5\naddi x1, x0, 7\n"})
+    assert "Instructions: 1" in out
+    assert "I-type: 1" in out

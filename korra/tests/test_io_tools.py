@@ -16,6 +16,10 @@ def test_file_stats_missing():
     out = io.file_stats.invoke({"path": "no_such_file_12345.txt"})
     assert "not found" in out.lower()
 
+def test_file_stats_empty():
+    out = io.file_stats.invoke({"path": ""})
+    assert "empty" in out.lower()
+
 def test_github_search_mock():
     out = io.search_repositories.invoke({"query": "langgraph"})
     assert "langgraph" in out
