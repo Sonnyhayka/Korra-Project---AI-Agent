@@ -1,7 +1,0 @@
-{
-    "dependencies": ["."],
-    "graphs": {
-        "database_agent": "./graph.py:graph"
-    },
-    "env": ".env"
-}
