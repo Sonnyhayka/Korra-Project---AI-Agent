@@ -944,6 +944,7 @@ name = "korra"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "langchain" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
     { name = "langchain-tavily" },
@@ -960,12 +961,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "langchain", specifier = ">=1.0.0" },
     { name = "langchain-core", specifier = ">=0.3.0" },
     { name = "langchain-openai", specifier = ">=0.2.0" },
     { name = "langchain-tavily", specifier = ">=0.1.0" },
-    { name = "langgraph", specifier = ">=0.2.50" },
+    { name = "langgraph", specifier = ">=1.0.0" },
     { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.1.0" },
-    { name = "langgraph-supervisor", specifier = ">=0.0.9" },
+    { name = "langgraph-supervisor", specifier = ">=0.0.29" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "python-dotenv", specifier = ">=1.0.0" },
 ]
