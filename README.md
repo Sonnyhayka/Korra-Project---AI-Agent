@@ -17,14 +17,14 @@ The supervisor (Korra) routes queries, chains specialists for compound requests,
 
 ```
 korra/
-  graph.py            supervisor graph entrypoint
-  langgraph.json      graph configuration
-  pyproject.toml      dependencies
-  uv.lock             pinned dependency lockfile
-  prompts.py          supervisor and specialist prompts
-  agents/             four specialist builders
-  tools/              database, code analysis, decision, io tools
-  tests/              pytest suite
+  graph.py supervisor graph entrypoint
+  langgraph.json graph configuration
+  pyproject.toml dependencies
+  uv.lock pinned dependency lockfile
+  prompts.py supervisor and specialist prompts
+  agents/ four specialist builders
+  tools/ database, code analysis, decision, io tools
+  tests/ pytest suite
 ```
 
 ## Prerequisites
