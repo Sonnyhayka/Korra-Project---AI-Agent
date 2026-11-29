@@ -31,3 +31,12 @@ def test_riscv_skips_directive():
     out = ca.analyze_riscv_code.invoke({"code": ".word 5\naddi x1, x0, 7\n"})
     assert "Instructions: 1" in out
     assert "I-type: 1" in out
+
+def test_python_deeply_nested_does_not_crash():
+    out = ca.analyze_python_code.invoke({"code": "-" * 200000 + "1"})
+    assert "Could not parse code" in out
+
+def test_riscv_more_i_type():
+    out = ca.analyze_riscv_code.invoke({"code": "slti x1, x2, 3\nsltiu x1, x2, 3\nsrai x1, x2, 3\nlbu x1, 0(x2)\nlhu x1, 0(x2)\n"})
+    assert "I-type: 5" in out
+    assert "Other: 0" in out

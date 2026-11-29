@@ -1,62 +1,28 @@
-# Korra Project - Unified AI Agent
+# Korra
 
-Korra is a single supervisor multi-agent built with LangGraph that combines every tool from the COMPE 475 microprocessor-inspired agent series into one codebase. A control-unit supervisor routes each request to four specialist agents modeled on processor units.
+Korra is a LangGraph agent from my COMPE 475 (Microprocessors) class. One supervisor agent reads your request and hands it to one of four helper agents, each named after a part of a CPU.
 
-## Architecture
-
-| Specialist | CPU analogy | Capabilities |
-|------------|-------------|--------------|
-| memory_agent | Load-Store Unit | SQLite storage and retrieval: conversations, students, courses, enrollments, files |
-| code_agent | ALU | Static analysis of Python, C, and RISC-V code |
-| decision_agent | Branch/Control Unit | Evaluate options, prioritize, compare trade-offs, route choices |
-| io_agent | Fetch/I-O Unit | Web search (Tavily), file statistics, GitHub lookups (mock) |
-
-The supervisor (Korra) routes queries, chains specialists for compound requests, and composes the final answer.
-
-## Project structure
-
-```
-korra/
-  graph.py supervisor graph entrypoint
-  langgraph.json graph configuration
-  pyproject.toml dependencies
-  uv.lock pinned dependency lockfile
-  prompts.py supervisor and specialist prompts
-  agents/ four specialist builders
-  tools/ database, code analysis, decision, io tools
-  tests/ pytest suite
-```
-
-## Prerequisites
-
-- Python 3.11 or higher
-- uv (https://docs.astral.sh/uv/)
-- An OpenAI API key
-- A Tavily API key (optional, enables real web search)
+| Agent | Like a CPU's | What it does |
+|-------|--------------|--------------|
+| memory_agent | load/store unit | Saves and looks up chats, students, courses, enrollments and text files in SQLite |
+| code_agent | ALU | Checks Python, C and RISC-V code |
+| decision_agent | control unit | Compares options and ranks things |
+| io_agent | I/O unit | Web search (Tavily), local file stats, and GitHub lookups (fake sample data for now) |
 
 ## Setup
 
-Copy the environment template and set your keys:
+You need Python 3.11+, [uv](https://docs.astral.sh/uv/) and an OpenAI API key. A Tavily key is optional and turns on real web search.
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set at least `OPENAI_API_KEY`. Then create the environment:
+Put your keys in `.env`, then:
 
 ```bash
 cd korra
 uv sync --extra dev
 ```
-
-## Environment variables
-
-| Variable | Required | Purpose |
-|----------|----------|---------|
-| OPENAI_API_KEY | Yes | Language model access |
-| TAVILY_API_KEY | No | Enables real web search; without it search returns a not-configured message |
-| LANGSMITH_PROJECT | No | LangSmith tracing project name |
-| LANGSMITH_API_KEY | No | LangSmith tracing |
 
 ## Run
 
@@ -65,30 +31,30 @@ cd korra
 uv run langgraph dev
 ```
 
-Open LangGraph Studio at the URL printed by the dev server.
+Open the LangGraph Studio link it prints and start chatting.
 
-## Test
+Things to try:
+
+- Find information about Alice Johnson
+- What courses is student S001 enrolled in
+- Analyze this Python function: def add(a, b): return a + b
+- Get file statistics for graph.py
+
+## Tests
 
 ```bash
 cd korra
 uv run pytest
 ```
 
-## Example prompts
+## Layout
 
-| Goal | Prompt |
-|------|--------|
-| Student lookup | Find information about Alice Johnson |
-| Course search | What courses are available with code COMPE475 |
-| Enrollments | What courses is student S001 enrolled in |
-| Store memory | Store this message with session demo123: hello |
-| Analyze code | Analyze this Python function: def add(a, b): return a + b |
-| Decision | Compare trade-offs between option A and option B on cost and speed |
-| File stats | Get file statistics for graph.py |
+- `korra/graph.py` builds the supervisor
+- `korra/agents/` the four helper agents
+- `korra/tools/` the tools they call
+- `korra/tests/` tests
 
-## Security
-
-See [SECURITY.md](SECURITY.md). Never commit `.env` or API keys. Database files (`*.db`) are gitignored.
+Never commit `.env` or the `*.db` files. See [SECURITY.md](SECURITY.md).
 
 ## License
 

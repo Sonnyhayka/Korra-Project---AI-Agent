@@ -49,3 +49,16 @@ def test_search_database(db):
 def test_empty_input_is_handled(db):
     out = db.query_student_info.invoke({"search_term": ""})
     assert "empty" in out.lower()
+
+def test_like_wildcards_are_literal(db):
+    out = db.query_student_info.invoke({"search_term": "%"})
+    assert "No students match" in out
+    out = db.search_database.invoke({"query": "_"})
+    assert "No results" in out
+
+def test_conversation_order_is_insertion_order(db):
+    for i in range(5):
+        db.store_conversation.invoke({"session_id": "order", "role": "user", "content": f"msg{i}"})
+    out = db.retrieve_conversation_history.invoke({"session_id": "order"})
+    positions = [out.index(f"msg{i}") for i in range(5)]
+    assert positions == sorted(positions)

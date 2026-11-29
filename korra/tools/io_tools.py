@@ -25,6 +25,8 @@ def _file_stats(path: str) -> str:
         except PermissionError:
             return f"Permission denied: {path}"
         return f"Directory: {path}\nEntries: {entries}\nSize bytes: {st.st_size}"
+    if not p.is_file():
+        return f"Not a regular file: {path}"
     try:
         text = p.read_text(encoding="utf-8")
     except (UnicodeDecodeError, PermissionError):
@@ -45,9 +47,9 @@ def _get_file_contents(owner: str, repo: str, path: str) -> str:
 
 tavily_search = StructuredTool.from_function(func=_tavily_search, name="tavily_search", description="Search the web for current information")
 file_stats = StructuredTool.from_function(func=_file_stats, name="file_stats", description="Report size and line, word, and character counts for a local path")
-search_repositories = StructuredTool.from_function(func=_search_repositories, name="search_repositories", description="Search GitHub repositories by keyword")
-get_repo_info = StructuredTool.from_function(func=_get_repo_info, name="get_repo_info", description="Get summary info for a GitHub repository")
-list_issues = StructuredTool.from_function(func=_list_issues, name="list_issues", description="List open issues for a GitHub repository")
-get_file_contents = StructuredTool.from_function(func=_get_file_contents, name="get_file_contents", description="Get the contents of a file in a GitHub repository")
+search_repositories = StructuredTool.from_function(func=_search_repositories, name="search_repositories", description="Search GitHub repositories by keyword (mock data, not live results)")
+get_repo_info = StructuredTool.from_function(func=_get_repo_info, name="get_repo_info", description="Get summary info for a GitHub repository (mock data, not live results)")
+list_issues = StructuredTool.from_function(func=_list_issues, name="list_issues", description="List open issues for a GitHub repository (mock data, not live results)")
+get_file_contents = StructuredTool.from_function(func=_get_file_contents, name="get_file_contents", description="Get the contents of a file in a GitHub repository (mock data, not live results)")
 
 IO_TOOLS = [tavily_search, file_stats, search_repositories, get_repo_info, list_issues, get_file_contents]

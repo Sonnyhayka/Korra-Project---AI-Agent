@@ -35,3 +35,11 @@ def test_github_issues_mock():
 def test_github_file_contents_mock():
     out = io.get_file_contents.invoke({"owner": "octocat", "repo": "hello", "path": "README.md"})
     assert "README.md" in out
+
+def test_file_stats_device_does_not_hang():
+    out = io.file_stats.invoke({"path": "/dev/zero"})
+    assert "not a regular file" in out.lower()
+
+def test_github_tools_marked_as_mock():
+    for tool in (io.search_repositories, io.get_repo_info, io.list_issues, io.get_file_contents):
+        assert "mock" in tool.description.lower()
