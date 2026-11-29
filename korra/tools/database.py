@@ -65,6 +65,9 @@ def seed_sample_data():
             cur.executemany("INSERT INTO enrollments (student_id, course_code, semester, grade) VALUES (?, ?, ?, ?)", enrollments)
         conn.commit()
 
+def _like_pattern(text: str) -> str:
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
 def _store_conversation(session_id: str, role: str, content: str) -> str:
     if not session_id.strip() or not role.strip() or not content:
         return "Error: session_id, role, and content cannot be empty"
@@ -79,7 +82,7 @@ def _retrieve_conversation_history(session_id: str) -> str:
         return "Error: session_id cannot be empty"
     _ensure()
     with LOCK, sqlite3.connect(_db_path()) as conn:
-        rows = conn.execute("SELECT role, content, timestamp FROM conversations WHERE session_id = ? ORDER BY timestamp ASC", (session_id.strip(),)).fetchall()
+        rows = conn.execute("SELECT role, content, timestamp FROM conversations WHERE session_id = ? ORDER BY timestamp ASC, id ASC", (session_id.strip(),)).fetchall()
     if not rows:
         return f"No history for session '{session_id.strip()}'"
     out = f"History for session {session_id.strip()} ({len(rows)} messages)\n"
@@ -90,7 +93,7 @@ def _retrieve_conversation_history(session_id: str) -> str:
 def _list_all_sessions() -> str:
     _ensure()
     with LOCK, sqlite3.connect(_db_path()) as conn:
-        rows = conn.execute("SELECT session_id, COUNT(*) FROM conversations GROUP BY session_id ORDER BY MAX(timestamp) DESC").fetchall()
+        rows = conn.execute("SELECT session_id, COUNT(*) FROM conversations GROUP BY session_id ORDER BY MAX(timestamp) DESC, MAX(id) DESC").fetchall()
     if not rows:
         return "No sessions found"
     out = f"Sessions ({len(rows)})\n"
@@ -101,10 +104,10 @@ def _list_all_sessions() -> str:
 def _query_student_info(search_term: str) -> str:
     if not search_term.strip():
         return "Error: search term cannot be empty"
-    term = f"%{search_term.strip()}%"
+    term = _like_pattern(search_term.strip())
     _ensure()
     with LOCK, sqlite3.connect(_db_path()) as conn:
-        rows = conn.execute("SELECT student_id, name, major, gpa, enrollment_year, email FROM students WHERE student_id LIKE ? OR name LIKE ? OR major LIKE ?", (term, term, term)).fetchall()
+        rows = conn.execute("SELECT student_id, name, major, gpa, enrollment_year, email FROM students WHERE student_id LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\' OR major LIKE ? ESCAPE '\\'", (term, term, term)).fetchall()
     if not rows:
         return f"No students match '{search_term.strip()}'"
     out = f"Students ({len(rows)})\n"
@@ -115,10 +118,10 @@ def _query_student_info(search_term: str) -> str:
 def _query_course_catalog(search_term: str) -> str:
     if not search_term.strip():
         return "Error: search term cannot be empty"
-    term = f"%{search_term.strip()}%"
+    term = _like_pattern(search_term.strip())
     _ensure()
     with LOCK, sqlite3.connect(_db_path()) as conn:
-        rows = conn.execute("SELECT course_code, course_name, department, credits, instructor, schedule FROM courses WHERE course_code LIKE ? OR course_name LIKE ? OR department LIKE ?", (term, term, term)).fetchall()
+        rows = conn.execute("SELECT course_code, course_name, department, credits, instructor, schedule FROM courses WHERE course_code LIKE ? ESCAPE '\\' OR course_name LIKE ? ESCAPE '\\' OR department LIKE ? ESCAPE '\\'", (term, term, term)).fetchall()
     if not rows:
         return f"No courses match '{search_term.strip()}'"
     out = f"Courses ({len(rows)})\n"
@@ -172,7 +175,7 @@ def _retrieve_file_from_database(filename: str) -> str:
 def _list_all_files_in_database() -> str:
     _ensure()
     with LOCK, sqlite3.connect(_db_path()) as conn:
-        rows = conn.execute("SELECT filename, file_size, file_type, created_at FROM files ORDER BY created_at DESC").fetchall()
+        rows = conn.execute("SELECT filename, file_size, file_type, created_at FROM files ORDER BY created_at DESC, id DESC").fetchall()
     if not rows:
         return "No files stored"
     out = f"Files ({len(rows)})\n"
@@ -183,19 +186,19 @@ def _list_all_files_in_database() -> str:
 def _search_database(query: str, table: str = "all") -> str:
     if not query.strip():
         return "Error: query cannot be empty"
-    term = f"%{query.strip()}%"
+    term = _like_pattern(query.strip())
     table = table.strip().lower()
     results = []
     _ensure()
     with LOCK, sqlite3.connect(_db_path()) as conn:
         if table in ("students", "all"):
-            results += [("Student", r[0], r[1], r[2]) for r in conn.execute("SELECT student_id, name, major, '' FROM students WHERE student_id LIKE ? OR name LIKE ? OR major LIKE ?", (term, term, term)).fetchall()]
+            results += [("Student", r[0], r[1], r[2]) for r in conn.execute("SELECT student_id, name, major, '' FROM students WHERE student_id LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\' OR major LIKE ? ESCAPE '\\'", (term, term, term)).fetchall()]
         if table in ("courses", "all"):
-            results += [("Course", r[0], r[1], r[2]) for r in conn.execute("SELECT course_code, course_name, department, '' FROM courses WHERE course_code LIKE ? OR course_name LIKE ? OR department LIKE ?", (term, term, term)).fetchall()]
+            results += [("Course", r[0], r[1], r[2]) for r in conn.execute("SELECT course_code, course_name, department, '' FROM courses WHERE course_code LIKE ? ESCAPE '\\' OR course_name LIKE ? ESCAPE '\\' OR department LIKE ? ESCAPE '\\'", (term, term, term)).fetchall()]
         if table in ("files", "all"):
-            results += [("File", r[0], r[1], "") for r in conn.execute("SELECT filename, file_type, '', '' FROM files WHERE filename LIKE ? OR content LIKE ?", (term, term)).fetchall()]
+            results += [("File", r[0], r[1], "") for r in conn.execute("SELECT filename, file_type, '', '' FROM files WHERE filename LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\'", (term, term)).fetchall()]
         if table in ("conversations", "all"):
-            results += [("Conversation", r[0], r[1], r[2]) for r in conn.execute("SELECT session_id, role, substr(content, 1, 50), '' FROM conversations WHERE content LIKE ? OR session_id LIKE ?", (term, term)).fetchall()]
+            results += [("Conversation", r[0], r[1], r[2]) for r in conn.execute("SELECT session_id, role, substr(content, 1, 50), '' FROM conversations WHERE content LIKE ? ESCAPE '\\' OR session_id LIKE ? ESCAPE '\\'", (term, term)).fetchall()]
     if not results:
         return f"No results for '{query.strip()}'"
     out = f"Results for '{query.strip()}' ({len(results)})\n"

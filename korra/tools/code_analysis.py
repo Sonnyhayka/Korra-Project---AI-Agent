@@ -7,6 +7,8 @@ def _analyze_python_code(code: str) -> str:
         tree = ast.parse(code)
     except SyntaxError as e:
         return f"Python analysis\nSyntax error at line {e.lineno}: {e.msg}"
+    except (ValueError, RecursionError, MemoryError) as e:
+        return f"Python analysis\nCould not parse code: {type(e).__name__}"
     nodes = list(ast.walk(tree))
     functions = sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in nodes)
     classes = sum(isinstance(n, ast.ClassDef) for n in nodes)
@@ -42,7 +44,7 @@ def _analyze_c_code(code: str) -> str:
 
 def _analyze_riscv_code(code: str) -> str:
     r_type = {"add", "sub", "and", "or", "xor", "sll", "srl", "sra", "slt", "sltu"}
-    i_type = {"addi", "andi", "ori", "xori", "slli", "srli", "lw", "lb", "lh", "jalr"}
+    i_type = {"addi", "andi", "ori", "xori", "slli", "srli", "srai", "slti", "sltiu", "lw", "lb", "lh", "lbu", "lhu", "jalr"}
     s_type = {"sw", "sb", "sh"}
     b_type = {"beq", "bne", "blt", "bge", "bltu", "bgeu"}
     counts = {"R": 0, "I": 0, "S": 0, "B": 0, "other": 0}
